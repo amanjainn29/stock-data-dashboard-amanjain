@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Stock Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h2>Stock Dashboard</h2>
+
+<div style="display:flex;">
+  <div style="width:20%;">
+    <h3>Companies</h3>
+    <div id="btns"></div>
+  </div>
+
+  <div style="width:80%;">
+    <canvas id="chart"></canvas>
+    <p id="prediction"></p>
+    <p id="health"></p>
+  </div>
+</div>
+
+<script>
+const api="http://127.0.0.1:8000";
+let chart;
+
+fetch(api+"/companies")
+.then(r=>r.json())
+.then(data=>{
+    data.forEach(c=>{
+        let b=document.createElement("button");
+        b.innerText=c;
+        b.onclick=()=>load(c);
+        document.getElementById("btns").appendChild(b);
+    })
+})
+
+function load(symbol){
+
+fetch(api+"/data/"+symbol)
+.then(r=>r.json())
+.then(d=>{
+    const labels=d.map(x=>x.Date);
+    const prices=d.map(x=>x.Close);
+
+    if(chart) chart.destroy();
+
+    chart=new Chart(document.getElementById("chart"),{
+        type:"line",
+        data:{labels:labels,datasets:[{label:symbol,data:prices}]}
+    })
+})
+
+fetch(api+"/predict/"+symbol)
+.then(r=>r.json())
+.then(d=>{
+    document.getElementById("prediction").innerText =
+    "Prediction: " + d.prediction.toFixed(2);
+})
+
+fetch(api+"/health/"+symbol)
+.then(r=>r.json())
+.then(d=>{
+    document.getElementById("health").innerText =
+    "Health Score: " + d.health_score;
+})
+
+}
+</script>
+
+</body>
+</html>
