@@ -12,6 +12,9 @@ def fetch_stock_data(symbol):
         df.reset_index(inplace=True)
         df.dropna(inplace=True)
 
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = [col[0] for col in df.columns]
+
         df["Daily Return"] = (df["Close"] - df["Open"]) / df["Open"]
         df["7MA"] = df["Close"].rolling(7).mean()
 

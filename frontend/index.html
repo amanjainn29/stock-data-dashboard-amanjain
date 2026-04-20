@@ -1,73 +1,117 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Stock Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Market Insights</title>
+  <meta name="description" content="A premium stock market data visualization dashboard with ML predictions and financial health metrics.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-<h2>Stock Dashboard</h2>
+  <!-- Animated Background Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
 
-<div style="display:flex;">
-  <div style="width:20%;">
-    <h3>Companies</h3>
-    <div id="btns"></div>
+  <div class="app-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar glass-panel">
+      <div class="brand">
+        <div class="brand-icon"></div>
+        <span>Nexus</span>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-title">Top Movers</div>
+        <div class="company-list" id="top-movers-container">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">Tracked Assets</div>
+        <div class="company-list" id="company-btns">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <header class="header glass-panel">
+        <div class="header-left">
+          <h1 id="current-symbol-title" class="fade-in">Select an Asset</h1>
+          <div class="current-price fade-in" id="current-price-container" style="display: none;">
+            <span id="current-price-value">$0.00</span>
+            <span class="price-change" id="current-price-change">0.00%</span>
+          </div>
+        </div>
+        
+        <div class="controls fade-in" id="controls-container" style="display: none;">
+          <div class="filter-group glass-button-group">
+            <button class="filter-btn active" data-days="30">30D</button>
+            <button class="filter-btn" data-days="90">90D</button>
+            <button class="filter-btn" data-days="365">1Y</button>
+          </div>
+          
+          <select class="compare-select glass-input" id="compare-select">
+            <option value="">Compare with...</option>
+            <!-- Options injected via JS -->
+          </select>
+        </div>
+      </header>
+
+      <div class="chart-container glass-panel fade-in delay-1">
+        <div class="loader-overlay" id="chart-loader">
+          <div class="spinner"></div>
+        </div>
+        <canvas id="main-chart"></canvas>
+      </div>
+
+      <div class="insights-grid fade-in delay-2" id="insights-grid" style="display: none;">
+        <!-- 52-Week High -->
+        <div class="insight-card glass-panel hover-glow">
+          <div class="insight-label">52-Week High</div>
+          <div class="insight-value" id="val-high">--</div>
+          <div class="insight-subtext">Highest price in last year</div>
+        </div>
+        
+        <!-- 52-Week Low -->
+        <div class="insight-card glass-panel hover-glow">
+          <div class="insight-label">52-Week Low</div>
+          <div class="insight-value" id="val-low">--</div>
+          <div class="insight-subtext">Lowest price in last year</div>
+        </div>
+
+        <!-- Average Close -->
+        <div class="insight-card glass-panel hover-glow">
+          <div class="insight-label">Average Close</div>
+          <div class="insight-value" id="val-avg">--</div>
+          <div class="insight-subtext">Mean closing price</div>
+        </div>
+
+        <!-- AI Prediction -->
+        <div class="insight-card glass-panel hover-glow">
+          <div class="insight-label">AI Prediction</div>
+          <div class="insight-value" id="val-pred">--</div>
+          <div class="insight-subtext">Expected next closing price</div>
+        </div>
+
+        <!-- Health Score -->
+        <div class="insight-card glass-panel hover-glow">
+          <div class="insight-label">Health Score</div>
+          <div class="insight-value" id="val-health">--</div>
+          <div class="insight-subtext" id="val-health-sub">Based on trend logic</div>
+        </div>
+      </div>
+
+    </main>
   </div>
 
-  <div style="width:80%;">
-    <canvas id="chart"></canvas>
-    <p id="prediction"></p>
-    <p id="health"></p>
-  </div>
-</div>
-
-<script>
-const api="http://127.0.0.1:8000";
-let chart;
-
-fetch(api+"/companies")
-.then(r=>r.json())
-.then(data=>{
-    data.forEach(c=>{
-        let b=document.createElement("button");
-        b.innerText=c;
-        b.onclick=()=>load(c);
-        document.getElementById("btns").appendChild(b);
-    })
-})
-
-function load(symbol){
-
-fetch(api+"/data/"+symbol)
-.then(r=>r.json())
-.then(d=>{
-    const labels=d.map(x=>x.Date);
-    const prices=d.map(x=>x.Close);
-
-    if(chart) chart.destroy();
-
-    chart=new Chart(document.getElementById("chart"),{
-        type:"line",
-        data:{labels:labels,datasets:[{label:symbol,data:prices}]}
-    })
-})
-
-fetch(api+"/predict/"+symbol)
-.then(r=>r.json())
-.then(d=>{
-    document.getElementById("prediction").innerText =
-    "Prediction: " + d.prediction.toFixed(2);
-})
-
-fetch(api+"/health/"+symbol)
-.then(r=>r.json())
-.then(d=>{
-    document.getElementById("health").innerText =
-    "Health Score: " + d.health_score;
-})
-
-}
-</script>
-
+  <script src="app.js"></script>
 </body>
 </html>

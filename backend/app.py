@@ -13,14 +13,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-companies = ["INFY","TCS","RELIANCE"]
+import threading
+
+companies = ["AAPL", "MSFT", "TSLA", "NVDA", "RELIANCE", "INFY"]
 data_store = {}
 
-for c in companies:
+def load_company_data(c):
     try:
         data_store[c] = fetch_stock_data(c)
     except Exception:
         data_store[c] = None
+
+threads = []
+for c in companies:
+    t = threading.Thread(target=load_company_data, args=(c,))
+    threads.append(t)
+    t.start()
+
+for t in threads:
+    t.join()
 
 @app.get("/")
 def home():
@@ -31,11 +42,13 @@ def get_companies():
     return companies
 
 @app.get("/data/{symbol}")
-def get_data(symbol:str):
+def get_data(symbol:str, days:int=30):
     df = data_store.get(symbol.upper())
     if df is None:
         return {"error":"data not found"}
-    return df.tail(30).to_dict(orient="records")
+    import numpy as np
+    df_tail = df.tail(days).replace({np.nan: None})
+    return df_tail.to_dict(orient="records")
 
 @app.get("/summary/{symbol}")
 def summary(symbol:str):

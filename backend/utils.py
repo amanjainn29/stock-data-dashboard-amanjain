@@ -24,4 +24,13 @@ def health_score(df):
 
     score = (avg_return * 50) + (trend * 0.1) - (volatility * 20)
 
-    return round(score, 2)
+    if score > 2:
+        return "Excellent"
+    elif score > 0:
+        return "Good"
+    elif score > -2:
+        return "Neutral"
+    elif score > -5:
+        return "Weak"
+    else:
+        return "Poor"
